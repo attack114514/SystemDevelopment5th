@@ -108,28 +108,44 @@ class TestAddition:
         assert result == pytest.approx(expected)
 
 
-class TestSubtraction:
-    """Tests for the subtract method."""
+@pytest.fixture
+def calc():
+    return Calculator()
 
-    def test_subtract_positive_numbers(self):
-        """Test subtracting positive numbers."""
-        # TODO: Implement
+
+class TestSubtraction:
+    def test_subtract_positive_numbers(self, calc):
+        result = calc.subtract(3, 8)
+        assert result == -5
 
 
 class TestMultiplication:
-    """Tests for the multiply method."""
-
-    def test_multiply_positive_numbers(self):
-        """Test multiplying positive numbers."""
-        # TODO: Implement
+    def test_multiply_positive_numbers(self, calc):
+        result = calc.multiply(4, 3)
+        assert result == 12
 
 
 class TestDivision:
-    """Tests for the divide method."""
+    def test_divide_positive_numbers(self, calc):
+        result = calc.divide(7, 2)
+        assert result == 3.5
 
-    def test_divide_positive_numbers(self):
-        """Test dividing positive numbers."""
-        # TODO: Implement
+    def test_divide_by_zero(self, calc):
+        with pytest.raises(ValueError, match="^Cannot divide by zero$"):
+            calc.divide(5, 0)
 
 
+@pytest.mark.parametrize("operation", ["add", "subtract", "multiply", "divide"])
+@pytest.mark.parametrize("invalid", [-1_000_001, 1_000_001])
+@pytest.mark.parametrize("position", [0, 1])
+def test_reject_out_of_range_operand(calc, operation, invalid, position):
+    operands = [2, 3]
+    operands[position] = invalid
+    with pytest.raises(InvalidInputException) as exc:
+        getattr(calc, operation)(*operands)
+    assert exc.value.args == (invalid,)
 
+
+@pytest.mark.parametrize("a, b", [(-1_000_000, 1_000_000), (1_000_000, -1_000_000)])
+def test_accept_inclusive_limits(calc, a, b):
+    assert calc.add(a, b) == 0
