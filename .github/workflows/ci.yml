@@ -25,3 +25,13 @@ jobs:
           name: calculator-coverage
           path: htmlcov/
           if-no-files-found: error
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install ruff==0.9.2
+      - run: ruff check src tests
