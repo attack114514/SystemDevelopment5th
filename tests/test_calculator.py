@@ -2,7 +2,6 @@
 Test suite for the Calculator class.
 """
 
-import math
 import pytest
 from calculator.calculator import Calculator, InvalidInputException
 
